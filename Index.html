@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Super PC Downloader</title>
+  <style>
+    :root {
+      --bg: #111318; --surf: #1d2024; --surf-hi: #282a2f; --pri: #a8c7fa; --on-pri: #062e6f;
+      --pri-c: #0842a0; --on-pri-c: #d3e3fd; --sec-c: #3a4857; --on-sec-c: #d7e3f7;
+      --err-c: #93000a; --on-err-c: #ffdad6; --txt: #e2e2e9; --muted: #c4c6d0; --line: #44474f;
+    }
+    body.light {
+      --bg: #f8f9ff; --surf: #ecedf4; --surf-hi: #e2e4ec; --pri: #0b57d0; --on-pri: #fff;
+      --pri-c: #d3e3fd; --on-pri-c: #041e49; --sec-c: #d7e3f7; --on-sec-c: #101c2b;
+      --err-c: #ffdad6; --on-err-c: #410002; --txt: #191c20; --muted: #44474f; --line: #c4c6d0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: system-ui, -apple-system, Roboto, sans-serif; background: var(--bg); color: var(--txt); line-height: 1.5; transition: .2s; }
+    header { position: sticky; top: 0; background: var(--surf); border-bottom: 1px solid var(--line); padding: 12px 20px; display: flex; justify-content: space-between; align-items: center; }
+    .brand { font-weight: 600; font-size: 1.15rem; color: var(--pri); }
+    .controls { display: flex; gap: 8px; align-items: center; }
+    .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 20px; overflow: hidden; }
+    .seg button, .theme-btn { background: none; border: none; color: var(--txt); padding: 6px 12px; font-weight: 600; cursor: pointer; font-size: .85rem; }
+    .seg button.active { background: var(--sec-c); color: var(--on-sec-c); }
+    .theme-btn { border: 1px solid var(--line); border-radius: 50%; width: 34px; height: 34px; padding: 0; }
+    main { max-width: 1040px; margin: 0 auto; padding: 24px 16px 48px; }
+    .hero { background: var(--surf); border-radius: 28px; padding: 32px 24px; margin-bottom: 28px; border: 1px solid var(--line); }
+    .pill { display: inline-block; background: var(--pri-c); color: var(--on-pri-c); padding: 4px 12px; border-radius: 16px; font-size: .8rem; font-weight: 600; margin-bottom: 12px; }
+    h1 { font-size: clamp(1.7rem, 4vw, 2.6rem); margin-bottom: 10px; line-height: 1.2; }
+    .hero p { color: var(--muted); max-width: 720px; margin-bottom: 20px; }
+    .btns { display: flex; flex-wrap: wrap; gap: 10px; }
+    .btn { text-decoration: none; padding: 10px 20px; border-radius: 24px; font-weight: 600; font-size: .9rem; display: inline-flex; align-items: center; gap: 6px; transition: .15s; }
+    .btn:hover { transform: translateY(-1px); filter: brightness(1.06); }
+    .btn-pri { background: var(--pri); color: var(--on-pri); }
+    .btn-sec { background: var(--sec-c); color: var(--on-sec-c); }
+    .btn-out { border: 1px solid var(--line); color: var(--pri); }
+    h2 { font-size: 1.35rem; margin: 28px 0 14px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; }
+    .card { background: var(--surf); border: 1px solid var(--line); border-radius: 22px; padding: 20px; display: flex; flex-direction: column; gap: 10px; }
+    .card:hover { background: var(--surf-hi); }
+    .top { display: flex; justify-content: space-between; align-items: center; }
+    .exe { font-family: monospace; font-size: .8rem; background: var(--bg); color: var(--pri); padding: 3px 8px; border-radius: 8px; border: 1px solid var(--line); }
+    .card p { color: var(--muted); font-size: .9rem; flex-grow: 1; }
+    .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tag { font-family: monospace; font-size: .72rem; padding: 3px 8px; border-radius: 8px; background: var(--bg); color: var(--muted); border: 1px solid var(--line); }
+    .tag.warn { background: var(--err-c); color: var(--on-err-c); border: none; }
+    .ok { color: #81c995; font-size: .8rem; font-weight: 600; }
+    body.light .ok { color: #137333; }
+    .soon { color: var(--pri); font-size: .8rem; font-weight: 600; }
+    .note { margin-top: 28px; background: var(--surf-hi); border-radius: 18px; padding: 16px 20px; font-size: .88rem; color: var(--muted); }
+    footer { text-align: center; padding: 20px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--line); }
+    footer a { color: var(--pri); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">⚡ Super PC Downloader</div>
+    <div class="controls">
+      <div class="seg">
+        <button id="b-en" class="active" onclick="setLang('en')">EN</button>
+        <button id="b-ru" onclick="setLang('ru')">RU</button>
+      </div>
+      <button class="theme-btn" onclick="toggleTheme()" title="Theme">🌓</button>
+    </div>
+  </header>
+  <main>
+    <section class="hero">
+      <span class="pill" data-t="pill">v1.0 • Static C++ CLI Suite</span>
+      <h1 data-t="h1">Download More CPU, GPU, RAM & Disk Space.</h1>
+      <p data-t="sub">A satirical all-in-one PC hardware upgrade suite powered by next-gen and ultra-legacy virtual transfer protocols. Fast, Free, Easy — zero external DLLs.</p>
+      <div class="btns">
+        <a class="btn btn-pri" href="https://github.com/vmboom3000-glitch/Super-PC-downloader/blob/main/super%20pc%20downloader%20(amd64).zip" data-t="amd64">⬇ Windows (amd64)</a>
+        <a class="btn btn-sec" href="https://github.com/vmboom3000-glitch/Super-PC-downloader/blob/main/super%20pc%20downloader%20(arm64).zip" data-t="arm64">⬇ Windows (arm64)</a>
+        <a class="btn btn-out" href="https://github.com/vmboom3000-glitch/Super-PC-downloader" target="_blank">GitHub</a>
+      </div>
+    </section>
+
+    <h2 data-t="u_title">Included Utilities</h2>
+    <div class="grid">
+      <div class="card">
+        <div class="top"><strong>CPU Downloader</strong><span class="exe">DownloadCPU.exe</span></div>
+        <p data-t="cpu_d">Download up to 24 virtual cores, L3 cache & extreme clocks (i9-14900KS, Ryzen 9 9950X3D, M4 Max, Core 2 Quad).</p>
+        <div class="tags"><span class="tag">openCPU 3.2</span><span class="tag warn">openCPU 4.0 (50/50)</span><span class="tag">CloudSilicon v3</span></div>
+      </div>
+      <div class="card">
+        <div class="top"><strong>GPU Downloader</strong><span class="exe">DownloadGPU.exe</span></div>
+        <p data-t="gpu_d">Add up to 96 GB VRAM, Ray-Tracing, or the legendary 2016 3dfx Voodoo 9 7000 (8x VSA-900).</p>
+        <div class="tags"><span class="tag">openGPU 2.4</span><span class="tag warn">openGPU 3.0 (50/50)</span><span class="tag warn">AGP-DialUp 1998</span></div>
+      </div>
+      <div class="card">
+        <div class="top"><strong>Xdisk Downloader</strong><span class="exe">Xdisk.exe</span></div>
+        <p data-t="disk_d">Enter custom GB capacity and mount virtual M.2 SSD, SATA SSD, IDE HDD, or SATA HDD as X:\.</p>
+        <div class="tags"><span class="tag">superDisk 8.3.4</span><span class="tag warn">backDisk 2.1 (137GB)</span></div>
+      </div>
+      <div class="card">
+        <div class="top"><strong>RAM Downloader</strong><span class="exe">freeRAM.exe</span></div>
+        <p data-t="ram_d">Expand system memory capacity in seconds using the classic CloudRAM transfer protocol.</p>
+        <div class="tags"><span class="tag">CloudRAM v2.0</span></div>
+      </div>
+    </div>
+
+    <h2 data-t="p_title">Platforms & Roadmap</h2>
+    <div class="grid">
+      <div class="card"><span class="ok" data-t="ok">● Available Now</span><strong>Windows amd64 (x86_64)</strong><p data-t="p1">Windows 7/8/10/11 64-bit static binaries.</p></div>
+      <div class="card"><span class="ok" data-t="ok">● Available Now</span><strong>Windows arm64 (AArch64)</strong><p data-t="p2">Native ARM64 binaries for Snapdragon & Windows on ARM.</p></div>
+      <div class="card"><span class="soon" data-t="soon">◌ Coming Tomorrow</span><strong>Windows x86 (32-bit)</strong><p data-t="p3">32-bit i686 build for classic Windows systems.</p></div>
+      <div class="card"><span class="soon" data-t="soon">◌ Coming Tomorrow</span><strong>Linux (x86_64 & aarch64)</strong><p data-t="p4">Native ELF executables with ANSI terminal colors.</p></div>
+    </div>
+
+    <div class="note" data-t="note">⚠️ Disclaimer: Satirical software inspired by daniel071/ramDownloader. Does not modify real hardware. If alpha or legacy protocols trigger a virtual BSOD, press Enter to recover!</div>
+  </main>
+  <footer>
+    Kelupat467 (<a href="https://github.com">vmboom3000-glitch</a>) •
+    <a href="https://github.com" data-t="src">Source Code (.zip)</a>
+  </footer>
+
+  <script>
+    const T = {
+      en: {
+        pill: "v1.0 • Static C++ CLI Suite", h1: "Download More CPU, GPU, RAM & Disk Space.",
+        sub: "A satirical all-in-one PC hardware upgrade suite powered by next-gen and ultra-legacy virtual transfer protocols. Fast, Free, Easy — zero external DLLs.",
+        amd64: "⬇ Windows (amd64)", arm64: "⬇ Windows (arm64)", u_title: "Included Utilities",
+        cpu_d: "Download up to 24 virtual cores, L3 cache & extreme clocks (i9-14900KS, Ryzen 9 9950X3D, M4 Max, Core 2 Quad).",
+        gpu_d: "Add up to 96 GB VRAM, Ray-Tracing, or the legendary 2016 3dfx Voodoo 9 7000 (8x VSA-900).",
+        disk_d: "Enter custom GB capacity and mount virtual M.2 SSD, SATA SSD, IDE HDD, or SATA HDD as X:\\.",
+        ram_d: "Expand system memory capacity in seconds using the classic CloudRAM transfer protocol.",
+        p_title: "Platforms & Roadmap", ok: "● Available Now", soon: "◌ Coming Tomorrow",
+        p1: "Windows 7/8/10/11 64-bit static binaries.", p2: "Native ARM64 binaries for Snapdragon & Windows on ARM.",
+        p3: "32-bit i686 build for classic Windows systems.", p4: "Native ELF executables with ANSI terminal colors.",
+        note: "⚠️ Disclaimer: Satirical software inspired by daniel071/ramDownloader. Does not modify real hardware. If alpha or legacy protocols trigger a virtual BSOD, press Enter to recover!",
+        src: "Source Code (.zip)"
+      },
+      ru: {
+        pill: "v1.0 • Статический C++ CLI бандл", h1: "Скачай больше CPU, GPU, ОЗУ и места на диске.",
+        sub: "Шуточный универсальный набор для виртуального апгрейда ПК на базе новейших и ультрастарых протоколов. Быстро, бесплатно, без лишних DLL.",
+        amd64: "⬇ Windows (amd64)", arm64: "⬇ Windows (arm64)", u_title: "Утилиты в комплекте",
+        cpu_d: "Скачивание до 24 виртуальных ядер, L3-кэша и частот (i9-14900KS, Ryzen 9 9950X3D, M4 Max, Core 2 Quad).",
+        gpu_d: "Добавление до 96 ГБ видеопамяти, Ray-Tracing или легендарная 3dfx Voodoo 9 7000 (2016 / 8x VSA-900).",
+        disk_d: "Ввод любого объёма в ГБ и монтирование виртуальных M.2 SSD, SATA SSD, IDE HDD или SATA HDD как X:\\.",
+        ram_d: "Мгновенное расширение оперативной памяти по классическому протоколу CloudRAM.",
+        p_title: "Платформы и план разработки", ok: "● Доступно сейчас", soon: "◌ Скоро (Завтра)",
+        p1: "Статическая сборка для Windows 7/8/10/11 (64-бит).", p2: "Нативные бинарники ARM64 для Snapdragon и Windows on ARM.",
+        p3: "32-битная сборка i686 для классических версий Windows.", p4: "Нативные ELF-файлы для Linux с поддержкой цветов ANSI.",
+        note: "⚠️ Отказ от ответственности: пародийная утилита по мотивам daniel071/ramDownloader. Реальное железо не меняется. Если альфа- или ретро-протокол вызовет BSOD, просто нажмите Enter!",
+        src: "Исходный код (.zip)"
+      }
+    };
+    function setLang(l) {
+      localStorage.setItem('l', l);
+      document.getElementById('b-en').classList.toggle('active', l === 'en');
+      document.getElementById('b-ru').classList.toggle('active', l === 'ru');
+      document.querySelectorAll('[data-t]').forEach(e => e.textContent = T[l][e.dataset.t]);
+    }
+    function toggleTheme() {
+      localStorage.setItem('t', document.body.classList.toggle('light') ? 'light' : 'dark');
+    }
+    setLang(localStorage.getItem('l') || (navigator.language.startsWith('ru') ? 'ru' : 'en'));
+    if (localStorage.getItem('t') === 'light') document.body.classList.add('light');
+  </script>
+</body>
+</html>
